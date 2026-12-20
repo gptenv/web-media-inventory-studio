@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gptenv/web-media-inventory-studio",
+  "title": "Web Media Inventory Studio",
+  "description": "Inventory public website media references and export migration reports.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/gptenv/web-media-inventory-studio",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://web-media-inventory-studio.pages.dev/mcp"
+    }
+  ]
+}

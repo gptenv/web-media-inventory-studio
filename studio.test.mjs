@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {publicUrl,inventory,compare,csv} from './core.mjs';
+import {scan,validateScan} from './scan.mjs';
+import worker from './worker.mjs';
+const page={url:'https://www.example.com/page',html:'<base href="/assets/"><img src="hero.jpg" srcset="small.jpg 1x, large.jpg 2x"><video src="clip.mp4" poster="poster.jpg"></video><meta property="og:image" content="social.png"><a href="guide.pdf">Guide</a>'};
+test('extract relative media and references',()=>{const r=inventory([page]);assert.equal(r.assets.length,7);assert.ok(r.assets.some(a=>a.url==='https://www.example.com/assets/hero.jpg'&&a.missingAlt));assert.match(csv(r),/hero.jpg/);assert.equal(compare(r,r).added.length,0)});
+test('reject unsafe scan URLs and missing consent',()=>{for(const u of ['http://example.com','https://127.0.0.1','https://[::1]','https://foo.local','https://user@example.com'])assert.throws(()=>publicUrl(u));assert.throws(()=>validateScan({urls:[page.url]}))});
+test('robots exclusions and redirect responses',async()=>{const fetcher=async url=>url.endsWith('/robots.txt')?new Response('User-agent: *\nDisallow: /private',{status:200}):new Response(page.html,{headers:{'content-type':'text/html'}});const r=await scan({authorized:true,urls:[page.url,'https://www.example.com/private']},3,fetcher);assert.equal(r.pages,1);assert.equal(r.errors.length,1)});
+test('MCP and payment boundaries',async()=>{const post=(p,b)=>worker.fetch(new Request('https://example.com'+p,{method:'POST',body:JSON.stringify(b)}));const m=await (await post('/mcp',{jsonrpc:'2.0',id:1,method:'tools/list'})).json();assert.equal(m.result.tools.length,5);assert.equal((await post('/v1/extract',{pages:[page]})).status,200);assert.equal((await post('/v1/batch-scan',{urls:[page.url],authorized:true})).status,402);assert.equal((await post('/v1/checkout',{urls:[page.url],authorized:true})).status,503)});

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "web-media-inventory-studio",
+  "version": "1.0.0",
+  "description": "Review website media inventories.",
+  "author": {
+    "name": "gptenv"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/gptenv/web-media-inventory-studio",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Web Media Inventory Studio",
+        "shortDescription": "Inventory website media",
+        "longDescription": "Extract and compare media references from authorized public web pages.",
+        "developerName": "gptenv",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "Inventory media on these public pages.",
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg"
+      }
+    }
+  }
+}
